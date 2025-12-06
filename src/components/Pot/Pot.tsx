@@ -5,10 +5,11 @@ import './Pot.css';
 interface PotProps {
   id: number;
   label: string;
-  onAlarm: () => void;
+  onAlarm: (id: number) => void;
+  onStopAlarm: () => void;
 }
 
-const Pot: React.FC<PotProps> = ({ id, label, onAlarm }) => {
+const Pot: React.FC<PotProps> = ({ id, label, onAlarm, onStopAlarm }) => {
   const {
     timeLeft,
     isRunning,
@@ -18,7 +19,7 @@ const Pot: React.FC<PotProps> = ({ id, label, onAlarm }) => {
     pause,
     reset,
     formattedTime
-  } = useTimer(id, onAlarm);
+  } = useTimer(id, () => onAlarm(id));
 
   // Generate random bubbles
   const bubbles = useMemo(() => {
@@ -199,7 +200,7 @@ const Pot: React.FC<PotProps> = ({ id, label, onAlarm }) => {
             Aturar
           </button>
         )}
-        <button className="btn btn-reset" onClick={reset}>
+        <button className="btn btn-reset" onClick={() => { onStopAlarm(); reset(); }}>
           Reiniciar
         </button>
       </div>

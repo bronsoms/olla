@@ -3,51 +3,26 @@ import Pot from './components/Pot/Pot';
 import './App.css';
 
 const App: React.FC = () => {
-  const audioContextRef = useRef<AudioContext | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const playAlarm = useCallback(() => {
-    // Create audio context on first use (required for browser autoplay policies)
-    if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+  const stopAlarm = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
     }
-
-    const audioContext = audioContextRef.current;
-    const currentTime = audioContext.currentTime;
-
-    // Play alarm sound pattern
-    const playBeep = (startTime: number, frequency: number, duration: number) => {
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-
-      oscillator.frequency.value = frequency;
-      oscillator.type = 'sine';
-
-      gainNode.gain.setValueAtTime(0.5, startTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
-
-      oscillator.start(startTime);
-      oscillator.stop(startTime + duration);
-    };
-
-    // Alarm pattern: 3 beeps
-    for (let i = 0; i < 3; i++) {
-      playBeep(currentTime + i * 0.3, 880, 0.2);
-    }
-
-    // Second set of beeps after a pause
-    setTimeout(() => {
-      if (audioContextRef.current) {
-        const ctx = audioContextRef.current;
-        const time = ctx.currentTime;
-        for (let i = 0; i < 3; i++) {
-          playBeep(time + i * 0.3, 1047, 0.2);
-        }
-      }
-    }, 1000);
   }, []);
+
+  const playAlarm = useCallback((id: number) => {
+    // Stop any existing alarm first
+    stopAlarm();
+
+    // Play the corresponding WAV file
+    const audio = new Audio(`${process.env.PUBLIC_URL}/olla${id + 1}.wav`);
+    audio.loop = true;
+    audio.play();
+    audioRef.current = audio;
+  }, [stopAlarm]);
 
   return (
     <div className="App">
@@ -57,9 +32,9 @@ const App: React.FC = () => {
       </header>
 
       <main className="pots-container">
-        <Pot id={0} label="Olla 1" onAlarm={playAlarm} />
-        <Pot id={1} label="Olla 2" onAlarm={playAlarm} />
-        <Pot id={2} label="Olla 3" onAlarm={playAlarm} />
+        <Pot id={0} label="Olla 1" onAlarm={playAlarm} onStopAlarm={stopAlarm} />
+        <Pot id={1} label="Olla 2" onAlarm={playAlarm} onStopAlarm={stopAlarm} />
+        <Pot id={2} label="Olla 3" onAlarm={playAlarm} onStopAlarm={stopAlarm} />
       </main>
 
       <footer className="App-footer">
