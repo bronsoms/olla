@@ -1,15 +1,15 @@
 {
   "files": {
     "main.css": "/olla/static/css/main.e46b4185.css",
-    "main.js": "/olla/static/js/main.048325de.js",
+    "main.js": "/olla/static/js/main.3ca045ba.js",
     "static/js/453.b5214f24.chunk.js": "/olla/static/js/453.b5214f24.chunk.js",
     "index.html": "/olla/index.html",
     "main.e46b4185.css.map": "/olla/static/css/main.e46b4185.css.map",
-    "main.048325de.js.map": "/olla/static/js/main.048325de.js.map",
+    "main.3ca045ba.js.map": "/olla/static/js/main.3ca045ba.js.map",
     "453.b5214f24.chunk.js.map": "/olla/static/js/453.b5214f24.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.e46b4185.css",
-    "static/js/main.048325de.js"
+    "static/js/main.3ca045ba.js"
   ]
 }
