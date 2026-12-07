@@ -1,20 +1,32 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { saveTimerState, loadTimerState, clearTimerState, TimerState } from '../utils/storage';
+import {
+  saveTimerState,
+  loadTimerState,
+  clearTimerState,
+  TimerState,
+  DEFAULT_DURATION,
+} from '../utils/storage';
 
-const INITIAL_TIME = 600; // 10 minutes in seconds
+export const MIN_DURATION = 10; // seconds
+export const MAX_DURATION = 5999; // 99:59
 
 interface UseTimerReturn {
   timeLeft: number;
+  duration: number;
   isRunning: boolean;
   isFinished: boolean;
+  isPristine: boolean;
   progress: number;
   start: () => void;
   pause: () => void;
   reset: () => void;
+  setDuration: (seconds: number) => void;
   formattedTime: string;
 }
 
-const getInitialState = (id: number): { timeLeft: number; isRunning: boolean; isFinished: boolean } => {
+const getInitialState = (
+  id: number
+): { timeLeft: number; duration: number; isRunning: boolean; isFinished: boolean } => {
   const savedState = loadTimerState(id);
   if (savedState) {
     let calculatedTimeLeft = savedState.timeLeft;
@@ -27,16 +39,23 @@ const getInitialState = (id: number): { timeLeft: number; isRunning: boolean; is
 
     return {
       timeLeft: calculatedTimeLeft,
+      duration: savedState.duration,
       isRunning: savedState.isRunning && calculatedTimeLeft > 0,
       isFinished: calculatedTimeLeft === 0,
     };
   }
-  return { timeLeft: INITIAL_TIME, isRunning: false, isFinished: false };
+  return {
+    timeLeft: DEFAULT_DURATION,
+    duration: DEFAULT_DURATION,
+    isRunning: false,
+    isFinished: false,
+  };
 };
 
 export const useTimer = (id: number, onComplete: () => void): UseTimerReturn => {
   const initialState = getInitialState(id);
   const [timeLeft, setTimeLeft] = useState<number>(initialState.timeLeft);
+  const [duration, setDurationState] = useState<number>(initialState.duration);
   const [isRunning, setIsRunning] = useState<boolean>(initialState.isRunning);
   const [isFinished, setIsFinished] = useState<boolean>(initialState.isFinished);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -59,9 +78,10 @@ export const useTimer = (id: number, onComplete: () => void): UseTimerReturn => 
       timeLeft,
       isRunning,
       lastUpdated: Date.now(),
+      duration,
     };
     saveTimerState(id, state);
-  }, [id, timeLeft, isRunning]);
+  }, [id, timeLeft, isRunning, duration]);
 
   // Timer countdown logic
   useEffect(() => {
@@ -100,9 +120,18 @@ export const useTimer = (id: number, onComplete: () => void): UseTimerReturn => 
   const reset = useCallback(() => {
     setIsRunning(false);
     setIsFinished(false);
-    setTimeLeft(INITIAL_TIME);
+    setTimeLeft(duration);
     clearTimerState(id);
-  }, [id]);
+  }, [id, duration]);
+
+  // Changing the duration also rewinds the timer, so the new value is what runs.
+  const setDuration = useCallback((seconds: number) => {
+    const clamped = Math.max(MIN_DURATION, Math.min(MAX_DURATION, Math.round(seconds)));
+    setDurationState(clamped);
+    setTimeLeft(clamped);
+    setIsRunning(false);
+    setIsFinished(false);
+  }, []);
 
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
@@ -110,16 +139,19 @@ export const useTimer = (id: number, onComplete: () => void): UseTimerReturn => 
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const progress = (INITIAL_TIME - timeLeft) / INITIAL_TIME;
+  const progress = duration > 0 ? (duration - timeLeft) / duration : 0;
 
   return {
     timeLeft,
+    duration,
     isRunning,
     isFinished,
+    isPristine: timeLeft === duration,
     progress,
     start,
     pause,
     reset,
+    setDuration,
     formattedTime: formatTime(timeLeft),
   };
 };

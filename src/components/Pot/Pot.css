@@ -158,6 +158,89 @@
   padding: 10px 20px;
   border-radius: 10px;
   margin: 15px 0;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.timer-display:hover:not(:disabled) {
+  border-color: rgba(79, 195, 247, 0.8);
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.timer-display:disabled {
+  cursor: default;
+}
+
+/* Duration editor */
+.duration-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 10px;
+}
+
+.duration-fields {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.duration-input {
+  width: 74px;
+  padding: 8px;
+  font-size: 1.8rem;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  text-align: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+}
+
+.duration-input:focus {
+  outline: none;
+  border-color: #4FC3F7;
+}
+
+/* Hide the number spinners: they are too small to be useful here */
+.duration-input::-webkit-outer-spin-button,
+.duration-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.duration-input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.duration-colon {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #fff;
+  font-family: 'Courier New', monospace;
+}
+
+.duration-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-small {
+  padding: 7px 14px;
+  font-size: 0.8rem;
+}
+
+.duration-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #FF9800;
 }
 
 .timer-display.alarm {

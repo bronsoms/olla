@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { useTimer } from '../../hooks/useTimer';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useTimer, MIN_DURATION, MAX_DURATION } from '../../hooks/useTimer';
 import './Pot.css';
 
 interface PotProps {
@@ -12,14 +12,45 @@ interface PotProps {
 const Pot: React.FC<PotProps> = ({ id, label, onAlarm, onStopAlarm }) => {
   const {
     timeLeft,
+    duration,
     isRunning,
     isFinished,
+    isPristine,
     progress,
     start,
     pause,
     reset,
+    setDuration,
     formattedTime
   } = useTimer(id, () => onAlarm(id));
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [draftMins, setDraftMins] = useState('');
+  const [draftSecs, setDraftSecs] = useState('');
+
+  // Keep the draft in sync with the stored duration while the editor is closed.
+  useEffect(() => {
+    if (!isEditing) {
+      setDraftMins(String(Math.floor(duration / 60)));
+      setDraftSecs(String(duration % 60).padStart(2, '0'));
+    }
+  }, [duration, isEditing]);
+
+  const commitDuration = () => {
+    const mins = parseInt(draftMins, 10);
+    const secs = parseInt(draftSecs, 10);
+    const total =
+      (Number.isFinite(mins) ? mins : 0) * 60 + (Number.isFinite(secs) ? secs : 0);
+    if (total >= MIN_DURATION && total <= MAX_DURATION) {
+      setDuration(total);
+      onStopAlarm();
+      setIsEditing(false);
+    }
+  };
+
+  const draftTotal =
+    (parseInt(draftMins, 10) || 0) * 60 + (parseInt(draftSecs, 10) || 0);
+  const isDraftValid = draftTotal >= MIN_DURATION && draftTotal <= MAX_DURATION;
 
   // Generate random bubbles
   const bubbles = useMemo(() => {
@@ -181,9 +212,62 @@ const Pot: React.FC<PotProps> = ({ id, label, onAlarm, onStopAlarm }) => {
       </div>
 
       {/* Timer display - between pot and controls */}
-      <div className={`timer-display ${isFinished ? 'alarm' : ''}`}>
-        {formattedTime}
-      </div>
+      {isEditing ? (
+        <div className="duration-editor">
+          <div className="duration-fields">
+            <input
+              type="number"
+              min="0"
+              max="99"
+              value={draftMins}
+              onChange={(e) => setDraftMins(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && commitDuration()}
+              aria-label={`Minuts de ${label}`}
+              className="duration-input"
+              autoFocus
+            />
+            <span className="duration-colon">:</span>
+            <input
+              type="number"
+              min="0"
+              max="59"
+              value={draftSecs}
+              onChange={(e) => setDraftSecs(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && commitDuration()}
+              aria-label={`Segons de ${label}`}
+              className="duration-input"
+            />
+          </div>
+          <div className="duration-actions">
+            <button
+              className="btn btn-small btn-start"
+              onClick={commitDuration}
+              disabled={!isDraftValid}
+            >
+              Desar
+            </button>
+            <button
+              className="btn btn-small btn-reset"
+              onClick={() => setIsEditing(false)}
+            >
+              Cancel·lar
+            </button>
+          </div>
+          {!isDraftValid && (
+            <p className="duration-hint">Entre 00:10 i 99:59</p>
+          )}
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={`timer-display ${isFinished ? 'alarm' : ''}`}
+          onClick={() => setIsEditing(true)}
+          disabled={isRunning}
+          title={isRunning ? 'Atura el temporitzador per canviar el temps' : 'Clic per canviar el temps'}
+        >
+          {formattedTime}
+        </button>
+      )}
 
       {/* Controls */}
       <div className="pot-controls">
@@ -193,7 +277,7 @@ const Pot: React.FC<PotProps> = ({ id, label, onAlarm, onStopAlarm }) => {
             onClick={start}
             disabled={isFinished && timeLeft === 0}
           >
-            {timeLeft === 600 ? 'Iniciar' : 'Continuar'}
+            {isPristine ? 'Iniciar' : 'Continuar'}
           </button>
         ) : (
           <button className="btn btn-pause" onClick={pause}>

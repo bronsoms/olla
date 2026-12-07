@@ -90,3 +90,45 @@ body {
     font-size: 1.5rem;
   }
 }
+
+/* Pot count controls */
+.pot-count-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.pot-count-label {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  min-width: 80px;
+  letter-spacing: 1px;
+}
+
+.btn-count {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-count:hover:not(:disabled) {
+  background: rgba(79, 195, 247, 0.3);
+  border-color: #4FC3F7;
+  transform: translateY(-2px);
+}
+
+.btn-count:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
